@@ -47,37 +47,6 @@ This is critical for:
 
 ---
 
-## Reliability in LLM Systems
-
-The same failure patterns apply to LLM-based systems.
-
-Typical production issue:
-
-LLM → structured output → validation → silent inconsistency
-
-The most critical failure is not model quality, but **validation drift** between:
-- narrative outputs (free text)
-- structured data (JSON / schema)
-
-This leads to:
-- logically inconsistent results
-- undetected errors (no exceptions)
-- gradual loss of system trust
-
-The reliability patterns in this system directly apply:
-
-- Idempotency → prevents duplicate generation loops  
-- Retry + backoff → stabilizes API/model failures  
-- Outbox pattern → ensures no lost generation events  
-- Explicit failure states → avoids silent failure  
-- Deterministic recovery → guarantees reproducibility  
-
-In production, this boundary is where most “correct-looking but wrong” outputs originate.
-
-This repository demonstrates how to control the **failure boundary between generation and validation**, which is the most critical layer in production LLM systems.
-
----
-
 ## Target Use Cases
 
 This system can be directly used in:
