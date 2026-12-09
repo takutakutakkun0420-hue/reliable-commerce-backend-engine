@@ -1,80 +1,30 @@
 # Reliable Commerce Backend Engine
 
-> A production-grade backend that guarantees no data loss and automatic recovery under system failure.
+A personal engineering portfolio project exploring transactional outbox and asynchronous event delivery patterns for commerce backends.
 
----
+## Current public scope
 
-## What this system guarantees
+This repository contains a Python publisher component illustrating how database-backed outbox records can be selected and delivered to a Redis queue.
 
-* **No data loss under Redis failure**
-  Orders are committed in PostgreSQL with a **transactional outbox**.
-  Even if Redis is unavailable, no data is dropped — events are retried or safely moved to a terminal state.
+The published code includes:
 
-* **Automatic recovery from partial failure**
-  When Redis or workers recover, the system **automatically resumes processing** without manual intervention.
+- SQLAlchemy-based selection of eligible outbox records using row-level locking and `SKIP LOCKED`.
+- Redis queue publishing with event identifiers.
+- Retry scheduling and dead-letter state transitions following publishing failures.
+- Logging and metrics instrumentation calls.
 
-* **Idempotent request handling**
-  All writes require an **Idempotency-Key**.
+## Design objectives
 
-  * Same key + same payload → same response
-  * Same key + different payload → **409 Conflict**
+The broader design explores how durable database records, asynchronous event delivery, retry mechanisms, and observability can support reliable order-processing workflows.
 
-* **Observable by design**
+These are architectural objectives rather than guarantees of production behavior.
 
-  * Structured JSON logs (`structlog`)
-  * Prometheus metrics (`/metrics`)
-  * Health checks (`/healthz`, `/readyz`)
+## Scope and limitations
 
----
+The current public repository is a partial implementation. Database models, supporting modules, API handlers, workers, deployment configuration, and tests are not included.
 
-## Why this matters
+This snapshot is not a standalone runnable backend. For example, a failure between Redis enqueue and database commit may result in duplicate event delivery.
 
-This system is built for environments where **failure is inevitable**.
+The published code does not establish end-to-end reliability, unconditional data durability, exactly-once processing, or automatic recovery under every failure scenario.
 
-It guarantees:
-
-* No lost orders
-* No duplicate processing
-* No silent failure
-* Deterministic recovery behavior
-
-This is critical for:
-
-* **E-commerce platforms**
-* **Payment systems**
-* **Financial pipelines**
-* **Event-driven architectures**
-
----
-
-## Target Use Cases
-
-This system can be directly used in:
-
-* E-commerce order processing systems
-* Payment and transaction pipelines
-* Event-driven microservices
-* Systems migrating from unreliable queue-based architectures
-
-Ideal for:
-
-* SaaS startups handling async workflows
-* Fintech platforms requiring strict consistency
-* Teams experiencing message loss or duplicate processing
-
----
-
-## Architecture
-
-```text
-Client → API → DB (transaction)
-                ↓
-            Outbox
-                ↓
-         Publisher → Redis
-                ↓
-             Worker
-                ↓
-        External Systems
-                ↓
-               DB
+Additional implementation and verification would be required before production adoption.
